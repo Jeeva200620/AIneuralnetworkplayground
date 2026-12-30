@@ -1,0 +1,17 @@
+query-v2 test scope=workspace
+neuro.a small gradient update decreases loss (depth 0, Direct) vm
+  fail cases=1 seed=0: assertion_failed: 0.6522409467808418 >= 0.651359731104826
+  original: bt1_44_neuro.a small gradient update decreases loss_0
+  rerun: blood test --replay 'bt1_44_neuro.a small gradient update decreases loss_0' --engine vm
+  stack:
+  neuro:neuro.a small gradient update decreases loss
+    local0 = 0
+    local1 = [621 items]
+    local4 = 0.651359731104826
+    local6 = 0.6522409467808418
+  entry.report
+    idx = 0
+    w0 = 0
+neuro.bounded inputs and weights give probabilities and finite loss (depth 0, Direct) vm
+  pass cases=8
+listed=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0

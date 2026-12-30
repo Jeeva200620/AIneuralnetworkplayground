@@ -1,6 +1,109 @@
 namespace neuro
-@export("nv_sigmoid")
+
+priv type Coord = f64 where self >= 0.0 && self <= 1.0
+priv type Label = f64 where self == 0.0 || self == 1.0
+priv type Rate = f64 where self >= 0.001 && self <= 0.1
+
+// State layout: 4 groups of (x,y,bias,out), output bias, epoch,
+// point count, mean loss, accuracy, then up to 200 (x,y,label) triples.
+
 pub fn sigmoid(z: f64) -> f64 {
-    1.0 / (1.0 + std.f64.exp(-z))
+    let e = std.f64.exp(-std.f64.abs(z))
+    if z < 0.0 { e / (1.0 + e) } else { 1.0 / (1.0 + e) }
 }
 
+priv fn loss(z: f64, label: f64) -> f64 {
+    let high = if z > 0.0 { z } else { 0.0 }
+    high - z * label + std.f64.log1p(std.f64.exp(-std.f64.abs(z)))
+}
+
+priv fn hidden(s: [f64], j: u64, x: f64, y: f64) -> f64 {
+    std.f64.tanh(s[j] * (x * 2.0 - 1.0) + s[j+1] * (y * 2.0 - 1.0) + s[j+2])
+}
+
+priv fn logit(s: [f64], x: f64, y: f64) -> f64 {
+    let z = s[16]
+    for i in 0..4 {
+        let j = i * 4
+        z += s[j+3] * hidden(s, j, x, y)
+    }
+    z
+}
+
+@export("nv_predict")
+pub fn predict(s: [f64], x: f64, y: f64) -> f64 {
+    sigmoid(logit(s, x, y))
+}
+
+priv fn measure(mut s: [f64]) {
+    let total: f64 = 0.0
+    let hits: f64 = 0.0
+    for i in 0..s[18].to_u64() {
+        let p = 21 + i * 3
+        let z = logit(s, s[p], s[p+1])
+        total += loss(z, s[p+2])
+        if (z >= 0.0) == (s[p+2] == 1.0) { hits += 1.0 }
+    }
+    let n = if s[18] > 0.0 { s[18] } else { 1.0 }
+    s[19] = total / n
+    s[20] = hits / n
+}
+
+@export("nv_reset")
+pub fn reset(mut s: [f64]) {
+    let w: [f64; 17] = [0.92, 0.81, -0.41, 0.63, -0.83, -0.94, -0.32, 0.77, 0.74, -0.89, -0.52, -0.86, -0.91, 0.72, -0.38, -0.43, 0.1]
+    for i in 0..17 { s[i] = w[i] }
+    s[17] = 0.0
+    measure(mut s)
+}
+
+@export("nv_clear")
+pub fn clear(mut s: [f64]) {
+    s[18] = 0.0
+    measure(mut s)
+}
+
+@export("nv_add")
+pub fn add(mut s: [f64], x: f64, y: f64, label: f64) {
+    if s[18] >= 200.0 { return }
+    let p = 21 + s[18].to_u64() * 3
+    if Coord.check(x) is .None { return }
+    if Coord.check(y) is .None { return }
+    if Label.check(label) is .None { return }
+    s[p] = x
+    s[p+1] = y
+    s[p+2] = label
+    s[18] += 1.0
+    measure(mut s)
+}
+
+priv fn epoch(mut s: [f64], rate: f64) {
+    let g: [f64; 17] = [0.0; 17]
+    for i in 0..s[18].to_u64() {
+        let p = 21 + 3*i
+        let x = s[p]
+        let y = s[p+1]
+        let delta = sigmoid(logit(s, x, y)) - s[p+2]
+        g[16] += delta
+        for k in 0..4 {
+            let j = k * 4
+            let h = hidden(s, j, x, y)
+            let d = delta * s[j+3] * (1.0 - h*h)
+            g[j] += d * (2.0*x - 1.0)
+            g[j+1] += d * (2.0*y - 1.0)
+            g[j+2] += d
+            g[j+3] += delta * h
+        }
+    }
+    let scale = rate / s[18]
+    for j in 0..17 { s[j] += scale * g[j] }
+    s[17] += 1.0
+}
+
+@export("nv_train")
+pub fn train(mut s: [f64], rate: f64, steps: u32) {
+    if s[18] == 0.0 { return }
+    if Rate.check(rate) is .None { return }
+    for i in 0..steps.to_u64() { epoch(mut s, rate) }
+    measure(mut s)
+}
