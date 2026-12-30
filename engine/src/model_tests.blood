@@ -25,3 +25,20 @@ test "bounded inputs and weights give probabilities and finite loss" (seed: u64,
     assert p >= 0.0 && p <= 1.0
     assert l.is_finite() && l >= 0.0
 }
+
+test "validate coordinates labels and rates" {
+    let s: [f64; 621] = [0.0; 621]
+    reset(mut s)
+    add(mut s, 0.0, 1.0, 0.0)
+    add(mut s, 1.0, 0.0, 1.0)
+    add(mut s, -0.1, 0.5, 1.0)
+    add(mut s, 0.1, 1.1, 1.0)
+    add(mut s, 0.1, 0.5, 0.5)
+    assert s[18] == 2.0
+    train(mut s, 0.0001, 1)
+    train(mut s, 0.101, 1)
+    assert s[17] == 0.0
+    train(mut s, 0.001, 1)
+    train(mut s, 0.1, 1)
+    assert s[17] == 2.0
+}

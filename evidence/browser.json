@@ -1,0 +1,34 @@
+{
+  "chrome": "159.0.8154.113",
+  "bytes": 11115,
+  "gzipBytes": 4929,
+  "errors": [],
+  "Linear": {
+    "rate": 0.05,
+    "points": 80,
+    "start": {
+      "epoch": 0,
+      "loss": 0.7611,
+      "accuracyPercent": 23.8
+    },
+    "end": {
+      "epoch": 504,
+      "loss": 0.0425,
+      "accuracyPercent": 100
+    }
+  },
+  "XOR": {
+    "rate": 0.05,
+    "points": 80,
+    "start": {
+      "epoch": 0,
+      "loss": 0.6018,
+      "accuracyPercent": 75
+    },
+    "end": {
+      "epoch": 508,
+      "loss": 0.221,
+      "accuracyPercent": 100
+    }
+  }
+}

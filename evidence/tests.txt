@@ -1,0 +1,14 @@
+query-v2 test scope=declarations
+neuro.a small gradient update decreases loss (depth 0, Direct) vm
+  pass cases=32
+neuro.bounded inputs and weights give probabilities and finite loss (depth 0, Direct) vm
+  pass cases=32
+skipped neuro.single neuron: not a seeded test
+skipped neuro.validate coordinates labels and rates: not a seeded test
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=2 refused=0
+query-v2 test scope=workspace
+neuro.a small gradient update decreases loss (depth 0, Direct) vm
+  pass cases=8
+neuro.bounded inputs and weights give probabilities and finite loss (depth 0, Direct) vm
+  pass cases=8
+ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
