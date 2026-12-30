@@ -1,0 +1,6 @@
+namespace neuro
+@export("nv_sigmoid")
+pub fn sigmoid(z: f64) -> f64 {
+    1.0 / (1.0 + std.f64.exp(-z))
+}
+

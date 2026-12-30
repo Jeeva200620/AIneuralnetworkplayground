@@ -1,0 +1,6 @@
+tools/
+node_modules/
+dist/
+*.docx
+.blood/
+playwright-report/

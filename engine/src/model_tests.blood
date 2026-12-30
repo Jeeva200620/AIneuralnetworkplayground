@@ -1,0 +1,5 @@
+namespace neuro
+test "single neuron" {
+    assert sigmoid(0.0) == 0.5
+    assert sigmoid(1.0) > 0.5
+}

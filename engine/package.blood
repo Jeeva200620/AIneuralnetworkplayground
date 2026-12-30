@@ -1,0 +1,1 @@
+Package { name: "neuro", ffi: Ffi { symbols: ["nv_*"], common: Link { ld_flags: ["--export-memory"] } } }
