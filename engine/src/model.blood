@@ -96,7 +96,7 @@ priv fn epoch(mut s: [f64], rate: f64) {
         }
     }
     let scale = rate / s[18]
-    for j in 0..17 { s[j] += scale * g[j] }
+    for j in 0..17 { s[j] -= scale * g[j] }
     s[17] += 1.0
 }
 
@@ -107,3 +107,4 @@ pub fn train(mut s: [f64], rate: f64, steps: u32) {
     for i in 0..steps.to_u64() { epoch(mut s, rate) }
     measure(mut s)
 }
+

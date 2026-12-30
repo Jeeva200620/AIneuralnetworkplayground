@@ -1,0 +1,6 @@
+query-v2 test scope=workspace
+neuro.a small gradient update decreases loss (depth 0, Direct) vm
+  pass cases=8
+neuro.bounded inputs and weights give probabilities and finite loss (depth 0, Direct) vm
+  pass cases=8
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
