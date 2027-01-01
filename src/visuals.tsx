@@ -1,5 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Engine } from "./engine";
+
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
 
 export function Field({
   engine,
@@ -8,9 +12,10 @@ export function Field({
 }: {
   engine: Engine;
   rev: number;
-  onAdd: (x: number, y: number) => void;
+  onAdd: (x: number, y: number, invert?: boolean) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const el = canvas.current!,
       ctx = el.getContext("2d")!;
@@ -99,18 +104,45 @@ export function Field({
     observer.observe(el);
     return () => observer.disconnect();
   }, [engine, rev]);
+  function pointFromEvent(event: React.MouseEvent<HTMLCanvasElement>) {
+    const r = event.currentTarget.getBoundingClientRect();
+    return {
+      x: clamp01((event.clientX - r.left) / r.width),
+      y: clamp01(1 - (event.clientY - r.top) / r.height),
+    };
+  }
+  const prob = hover ? engine.predict(hover.x, hover.y) : null;
   return (
-    <canvas
-      ref={canvas}
-      aria-label="Decision boundary. Click to place a point"
-      onClick={(event) => {
-        const r = event.currentTarget.getBoundingClientRect();
-        onAdd(
-          (event.clientX - r.left) / r.width,
-          1 - (event.clientY - r.top) / r.height,
-        );
-      }}
-    />
+    <>
+      <canvas
+        ref={canvas}
+        aria-label="Decision boundary. Click to place a point"
+        onClick={(event) => {
+          const { x, y } = pointFromEvent(event);
+          onAdd(x, y, false);
+        }}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          const { x, y } = pointFromEvent(event);
+          onAdd(x, y, true);
+        }}
+        onPointerMove={(event) => {
+          if (event.pointerType === "touch") return;
+          setHover(pointFromEvent(event));
+        }}
+        onPointerLeave={() => setHover(null)}
+      />
+      {hover && prob !== null && (
+        <div className="probe" aria-live="off">
+          <span>
+            ({hover.x.toFixed(2)}, {hover.y.toFixed(2)})
+          </span>
+          <strong className={prob >= 0.5 ? "red" : "blue"}>
+            P(Red) {(prob * 100).toFixed(1)}%
+          </strong>
+        </div>
+      )}
+    </>
   );
 }
 

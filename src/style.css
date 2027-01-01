@@ -44,6 +44,7 @@ h2,
 .switch,
 .foot,
 .foot span,
+.foot-actions,
 .legend,
 .legend span {
   display: flex;
@@ -297,15 +298,47 @@ canvas {
 }
 .foot {
   padding-top: 15px;
+  flex-wrap: wrap;
 }
 .foot span {
   gap: 7px;
+}
+.foot-actions {
+  gap: 10px;
 }
 .foot button {
   background: none;
   height: 28px;
   padding: 0 6px;
   border: 0;
+}
+.probe {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffffff24;
+  background: #0e111cd9;
+  backdrop-filter: blur(6px);
+  font: 500 12px var(--mono);
+  color: var(--muted);
+  pointer-events: none;
+}
+.probe strong {
+  display: inline;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.probe strong.red {
+  color: #ff7f93;
+}
+.probe strong.blue {
+  color: #7eb5ff;
 }
 .net {
   width: 100%;
@@ -528,13 +561,15 @@ dialog::backdrop {
     width: 95%;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 440px) {
   .tools {
     flex-wrap: wrap;
   }
   .tools .spacer {
     display: none;
   }
+}
+@media (max-width: 365px) {
   .switch button {
     padding: 0 5px;
   }

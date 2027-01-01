@@ -26,8 +26,8 @@
       "accuracyPercent": 75
     },
     "end": {
-      "epoch": 508,
-      "loss": 0.221,
+      "epoch": 504,
+      "loss": 0.2229,
       "accuracyPercent": 100
     }
   }

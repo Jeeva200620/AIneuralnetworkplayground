@@ -5,6 +5,7 @@ import {
   Pause,
   StepForward,
   RotateCcw,
+  Undo2,
   Trash2,
   Network as Links,
   ChartSpline,
@@ -62,9 +63,14 @@ function App({ engine: e }: { engine: Engine }) {
     setData(name);
     refresh(true);
   }
-  function add(x: number, y: number) {
+  function add(x: number, y: number, invert = false) {
     if (s[18] === 200) return;
-    e.add(x, y, red);
+    e.add(x, y, invert ? 1 - red : red);
+    setData("Custom");
+    refresh(true);
+  }
+  function undo() {
+    if (!e.undo()) return;
     setData("Custom");
     refresh(true);
   }
@@ -157,7 +163,7 @@ function App({ engine: e }: { engine: Engine }) {
             <div className="tools">
               <span>Dataset</span>
               <div className="switch">
-                {["Linear", "XOR"].map((name) => (
+                {["Linear", "XOR", "Circle"].map((name) => (
                   <button
                     key={name}
                     aria-pressed={dataset === name}
@@ -190,20 +196,26 @@ function App({ engine: e }: { engine: Engine }) {
                 <MousePointer2 />
                 {count === 200
                   ? "200-point limit reached"
-                  : "Click or tap to add points"}
+                  : "Click to add · Right-click opposite"}
               </span>
-              <button
-                disabled={!count}
-                onClick={() => {
-                  run(false);
-                  e.clear();
-                  setData("Custom");
-                  refresh(true);
-                }}
-              >
-                <Trash2 />
-                Clear Canvas
-              </button>
+              <div className="foot-actions">
+                <button disabled={!count} onClick={undo}>
+                  <Undo2 />
+                  Undo
+                </button>
+                <button
+                  disabled={!count}
+                  onClick={() => {
+                    run(false);
+                    e.clear();
+                    setData("Custom");
+                    refresh(true);
+                  }}
+                >
+                  <Trash2 />
+                  Clear Canvas
+                </button>
+              </div>
             </div>
           </section>
           <section className="panel topology">
@@ -259,13 +271,15 @@ function App({ engine: e }: { engine: Engine }) {
           </button>
         </div>
         <p>
-          Choose Linear for two separated groups or XOR for alternating corners.
-          A preset replaces your points and resets training.
+          Choose Linear for two separated groups, XOR for alternating corners, or
+          Circle for an inner ring inside an outer ring. A preset replaces your
+          points and resets training.
         </p>
         <p>
-          Choose a red circle or blue square and click the plot. The background
-          shows the predicted class. Stronger color means higher confidence.
-          Adding points starts a new loss trace and keeps the learned weights.
+          Choose a red circle or blue square and click the plot (or right-click
+          to place the opposite class). Hover over the plot to inspect the
+          coordinates and predicted probability. Adding or undoing points starts
+          a new loss trace and keeps the learned weights.
         </p>
         <p>
           Train updates the network continuously. Pause to inspect it, or Step
